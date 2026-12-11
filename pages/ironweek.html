@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ironweek — a private workout tracker for your phone</title>
+    <meta name="description" content="Ironweek is a workout tracker with no account. Plan your week, log every set, and keep all your data on your phone.">
+    <link rel="icon" type="image/png" sizes="32x32" href="../bin/assets/favicon/favicon-32x32.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cobalt: #2340C8;
+            --cobalt-deep: #172C96;
+            --chalk: #F4F5F0;
+            --iron: #23272E;
+            --plate: #8E95A3;
+            --signal: #FF5A36;
+            --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+            --body: "Atkinson Hyperlegible", system-ui, sans-serif;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background: var(--chalk);
+            color: var(--iron);
+            font: 1.0625rem/1.6 var(--body);
+        }
+        a { color: inherit; }
+        :focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; }
+        .wrap { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; }
+        .measure { max-width: 38rem; }
+
+        .mt-4 {
+            margin-top: 40px;
+        }
+
+        /* top bar */
+        .bar { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 0; font-size: .95rem; }
+        .bar a { text-decoration: none; }
+        .bar a:hover { text-decoration: underline; }
+
+        /* hero */
+        .hero { background: var(--cobalt); color: var(--chalk); padding-bottom: 4rem; }
+        .wordmark {
+            font: 900 clamp(4.5rem, 17vw, 13rem)/.82 var(--display);
+            letter-spacing: -.01em;
+            margin: 2.5rem 0 1.25rem;
+            text-transform: uppercase;
+        }
+        .lede { font-size: clamp(1.15rem, 2.2vw, 1.4rem); line-height: 1.45; margin: 0 0 2.5rem; max-width: 34rem; }
+
+        /* the week strip */
+        .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: .5rem; list-style: none; padding: 0; margin: 0; }
+        .day {
+            border: 2px solid var(--chalk);
+            min-height: 9.5rem;
+            padding: .75rem .7rem;
+            display: flex; flex-direction: column; justify-content: space-between;
+            font-size: .9rem; line-height: 1.25;
+        }
+        .day b { font: 800 1.6rem/1 var(--display); text-transform: uppercase; }
+        .day .state { font-weight: 700; }
+        .day.done { background: var(--chalk); color: var(--cobalt-deep); }
+        .day.missed { background: repeating-linear-gradient(-45deg, transparent 0 7px, rgba(244,245,240,.55) 7px 9px); }
+        .day.rest { border-style: dotted; opacity: .8; }
+        .day.today { background: var(--signal); border-color: var(--signal); color: var(--iron); }
+        .day.skipped .note { font-style: italic; opacity: .85; }
+        .legend { margin: 1rem 0 0; font-size: .9rem; opacity: .85; }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .day { animation: fill .45s cubic-bezier(.2,.7,.2,1) backwards; }
+            .day:nth-child(2) { animation-delay: .08s } .day:nth-child(3) { animation-delay: .16s }
+            .day:nth-child(4) { animation-delay: .24s } .day:nth-child(5) { animation-delay: .32s }
+            .day:nth-child(6) { animation-delay: .44s } .day:nth-child(7) { animation-delay: .52s }
+            @keyframes fill { from { opacity: 0; transform: translateY(14px); } }
+        }
+        @media (max-width: 760px) {
+            .week { grid-template-columns: 1fr; gap: .35rem; }
+            .day { min-height: 0; flex-direction: row; align-items: baseline; gap: 1rem; }
+            .day b { width: 3.5rem; flex: none; }
+            .day .state { margin-left: auto; }
+        }
+
+        /* actions */
+        .actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: 3rem; }
+        .btn {
+            display: inline-block; text-decoration: none; font-weight: 700;
+            padding: .9rem 1.4rem; border: 2px solid var(--chalk);
+        }
+        .btn.primary { background: var(--chalk); color: var(--cobalt-deep); }
+        .btn:hover { background: var(--cobalt-deep); color: var(--chalk); }
+        .actions small { flex-basis: 100%; opacity: .85; }
+
+        /* sections */
+        section { padding: 5rem 0 0; }
+        h2 { font: 800 clamp(2.4rem, 5vw, 3.6rem)/1 var(--display); text-transform: uppercase; margin: 0 0 1.5rem; }
+        h3 { font: 800 1.5rem/1.1 var(--display); text-transform: uppercase; margin: 0 0 .4rem; }
+
+        /* screenshots */
+        .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1.5rem; margin: 0; }
+        .shots figure { margin: 0; }
+        .phone {
+            aspect-ratio: 9 / 19.5; border: 10px solid var(--iron); border-radius: 2rem;
+            background: #E4E6EC; overflow: hidden; position: relative;
+            display: grid; place-items: center; color: var(--plate); font-size: .9rem; text-align: center;
+        }
+        .phone img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .shots figcaption { margin-top: .75rem; font-size: .95rem; }
+
+        /* session steps (a real sequence, so numbered) */
+        .steps { list-style: none; counter-reset: s; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 2rem 1.5rem; }
+        .steps li { counter-increment: s; border-top: 4px solid var(--cobalt); padding-top: .9rem; }
+        .steps li::before { content: "Set " counter(s); display: block; font: 800 1rem var(--display); color: var(--cobalt); margin-bottom: .3rem; }
+        .steps p { margin: 0; }
+
+        /* privacy */
+        .private { background: var(--iron); color: var(--chalk); margin-top: 5rem; padding: 4.5rem 0; }
+        .private h2 { max-width: 14ch; }
+        .private ul { margin: 0; padding-left: 1.2rem; }
+        .private li + li { margin-top: .5rem; }
+        .split { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+        @media (max-width: 760px) { .split { grid-template-columns: 1fr; gap: 1rem; } }
+
+        /* tabs list */
+        .tabs { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: .9rem 2rem; }
+        .tabs dt { font: 800 1.5rem/1.2 var(--display); text-transform: uppercase; color: var(--cobalt); }
+        .tabs dd { margin: 0; align-self: center; }
+        @media (max-width: 560px) { .tabs { grid-template-columns: 1fr; gap: .1rem; } .tabs dd { margin-bottom: .9rem; } }
+
+        /* stack */
+        .stack { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--iron); }
+        .stack li { display: grid; grid-template-columns: 13rem 1fr; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid #CDD0D8; }
+        .stack strong { font-weight: 700; }
+        @media (max-width: 560px) { .stack li { grid-template-columns: 1fr; gap: 0; } }
+
+        pre {
+            background: var(--iron); color: var(--chalk); padding: 1.2rem 1.4rem; overflow-x: auto;
+            font: .92rem/1.6 ui-monospace, "SF Mono", Menlo, monospace; margin: 1rem 0 0;
+        }
+        footer { margin-top: 5rem; padding: 2rem 0 3rem; border-top: 2px solid var(--iron); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    </style>
+</head>
+<body>
+
+<header class="hero">
+    <div class="wrap">
+        <nav class="bar" aria-label="Site">
+            <a href="../index.html">Back to Fernando's portfolio</a>
+            <a href="https://github.com/Fern135/m-gym-tracker" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+
+        <h1 class="wordmark">Ironweek</h1>
+        <p class="lede">A workout tracker for your phone. Plan your week, log every set, and keep it all on your device. No account needed.</p>
+
+        <ol class="week" aria-label="Example week in Ironweek">
+            <li class="day done"><b>Mon</b><span>Upper body</span><span class="state">Done</span></li>
+            <li class="day rest"><b>Tue</b><span></span><span class="state">Rest</span></li>
+            <li class="day missed"><b>Wed</b><span>Lower body</span><span class="state">Missed</span></li>
+            <li class="day done"><b>Thu</b><span>Pull</span><span class="state">Done</span></li>
+            <li class="day skipped"><b>Fri</b><span>Push <span class="note">“Travelling”</span></span><span class="state">Skipped</span></li>
+            <li class="day today"><b>Sat</b><span>Legs</span><span class="state">Today</span></li>
+            <li class="day rest"><b>Sun</b><span></span><span class="state">Rest</span></li>
+        </ol>
+        <p class="legend">Every day of your week is marked done, skipped, missed or rest, so you can see how the week is going.</p>
+
+        <div class="actions">
+            <a class="btn primary" href="ironweek/download/ironweek.apk" download>Download for Android (.apk)</a>
+            <a class="btn" href="https://github.com/Fern135/m-gym-tracker" target="_blank" rel="noopener noreferrer">View source on GitHub</a>
+            <small>On iPhone, build it from source. The steps are below.</small>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section class="wrap" aria-labelledby="shots-h">
+        <h2 id="shots-h">The app</h2>
+        <div class="shots">
+            <!-- Screenshots go in pages/ironweek/screenshots/ using these file names -->
+            <figure>
+                <div class="phone">Today<img src="ironweek/screenshots/today.png" alt="Today tab showing the day's workout and the week at a glance" onerror="this.remove()"></div>
+                <figcaption>Today: what's on and how the week is going</figcaption>
+            </figure>
+            <figure>
+                <div class="phone">Workout<img src="ironweek/screenshots/workout.png" alt="A workout in progress with reps, weight and the rest timer" onerror="this.remove()"></div>
+                <figcaption>During a workout: one set at a time</figcaption>
+            </figure>
+            <figure>
+                <div class="phone">History<img src="ironweek/screenshots/history.png" alt="History tab listing completed, skipped and missed workouts" onerror="this.remove()"></div>
+                <figcaption>History: everything you've done</figcaption>
+            </figure>
+            <figure>
+                <div class="phone">Schedule<img src="ironweek/screenshots/schedule.png" alt="Schedule tab assigning workouts to weekdays" onerror="this.remove()"></div>
+                <figcaption>Schedule: a workout for each weekday</figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <section class="wrap" aria-labelledby="session-h">
+        <h2 id="session-h">A session, set by set</h2>
+        <ol class="steps">
+            <li><h3>Start today's workout</h3><p>Open Today and start the workout planned for this day. The session timer starts.</p></li>
+            <li><h3>Log the set</h3><p>Enter your reps and weight, in pounds or kilograms. Watch the exercise's how-to video if you added one.</p></li>
+            <li><h3>Rest</h3><p>A rest timer counts down between sets and tells you when to go again.</p></li>
+            <li><h3>Finish</h3><p>The day is marked done and the session goes into History with its total time.</p></li>
+        </ol>
+    </section>
+
+    <div class="private">
+        <div class="wrap split">
+            <h2>Your data stays on your phone</h2>
+            <ul>
+                <li>No account and no sign-up. Open the app and start.</li>
+                <li>Workouts and history are saved in a database on the phone, not on a server.</li>
+                <li>Export your workout history as a backup file whenever you want.</li>
+                <li>Clear all your data from Settings in one step.</li>
+            </ul>
+        </div>
+    </div>
+
+    <section class="wrap mt-4" aria-labelledby="tabs-h">
+        <h2 id="tabs-h">Five tabs</h2>
+        <dl class="tabs">
+            <dt>Today</dt><dd>Today's workout, this week at a glance, and a warning when you've missed one.</dd>
+            <dt>History</dt><dd>Every completed, skipped and missed workout, with notes on why you skipped.</dd>
+            <dt>Workouts</dt><dd>Your workout templates, like “Upper Body”, and their exercises.</dd>
+            <dt>Schedule</dt><dd>Which workout falls on which day of the week.</dd>
+            <dt>Settings</dt><dd>Weight unit, reminder times, light or dark theme, backup export and clearing data.</dd>
+        </dl>
+        <br>
+    </section>
+
+    <section class="wrap" aria-labelledby="built-h">
+        <h2 id="built-h">How it's built</h2>
+        <ul class="stack">
+            <li><strong>Expo SDK 58 + React Native</strong><span>One TypeScript codebase for Android and iOS.</span></li>
+            <li><strong>Expo Router</strong><span>File-based navigation for the five tabs and the workout screens.</span></li>
+            <li><strong>expo-sqlite</strong><span>Local storage, so nothing leaves the device.</span></li>
+            <li><strong>Zustand</strong><span>App state for the active session, timers and settings.</span></li>
+            <li><strong>React Native Paper</strong><span>UI components with light and dark themes.</span></li>
+            <li><strong>expo-notifications</strong><span>Workout-day reminders and the rest alarm.</span></li>
+            <li><strong>date-fns</strong><span>Week math: what's today, what's missed, what's coming up.</span></li>
+        </ul>
+        <br>
+    </section>
+
+    <section class="wrap" aria-labelledby="run-h">
+        <h2 id="run-h">Run it yourself</h2>
+        <p class="measure">You need Node.js 22.13 or newer. Start the dev server, then scan the QR code with your phone's camera (iPhone) or the Expo Go app (Android).</p>
+        <pre><code>git clone https://github.com/Fern135/m-gym-tracker.git
+cd m-gym-tracker
+npm install
+npx expo start</code></pre>
+        <p class="measure">To install it for good, build the app in the cloud with EAS or on your own Mac. The <a href="https://github.com/Fern135/m-gym-tracker#readme" target="_blank" rel="noopener noreferrer">README</a> has the steps.</p>
+    </section>
+</main>
+
+<footer class="wrap">
+    <a href="../index.html">Back to Fernando's portfolio</a>
+    <span>&copy; 2026 Fernando Camblor</span>
+</footer>
+
+</body>
+</html>
